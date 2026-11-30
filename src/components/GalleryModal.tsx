@@ -148,7 +148,7 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({
     <div className="relative flex-1 min-h-0 flex flex-col bg-[#0A0A0B]">
       {/* Bulk Action Bar (shown after long-pressing a photo to enter selection mode) */}
       {isSelectionActive && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-2.5 border-b border-white/10 bg-[#15151A]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-6 py-2.5 border-b border-white/10 bg-[#15151A]">
           <div className="flex items-center gap-3 text-xs">
             <span className="font-medium text-white tabular-nums">
               Đã chọn {selectedIds.size} ảnh
@@ -234,16 +234,16 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({
       )}
 
       {/* Grid */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-20 sm:pb-24">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 pb-20 sm:pb-24">
         {filtered.length === 0 ? (
-          <div className="h-64 flex flex-col items-center justify-center border border-dashed border-white/10 rounded-xl">
+          <div className="h-64 flex flex-col items-center justify-center border border-dashed border-white/10 rounded-xl px-4 text-center">
             <p className="text-sm text-zinc-300 font-medium">Chưa có ảnh nào</p>
             <p className="text-xs text-zinc-500 mt-1">
               Chụp ảnh mới trên máy ảnh Canon hoặc bấm nút + để thêm ảnh từ thiết bị.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {filtered.map((photo) => {
               const isCurrent = photo.id === selectedId;
               const isChecked = selectedIds.has(photo.id);

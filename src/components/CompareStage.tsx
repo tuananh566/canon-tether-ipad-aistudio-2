@@ -83,30 +83,30 @@ export const CompareStage: React.FC<CompareStageProps> = ({
         }`}
       >
         {/* Top bar inside pane (Left stays Ảnh A, Right stays Ảnh B) */}
-        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/10 bg-[#151519]">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3 mobile-landscape:px-2 py-1.5 sm:py-2 mobile-landscape:py-1 border-b border-white/10 bg-[#151519]">
+          <div className="flex-1 min-w-0 overflow-hidden flex items-center gap-1.5 sm:gap-2">
             <span
-              className={`text-xs font-semibold whitespace-nowrap ${
+              className={`text-[11px] sm:text-xs mobile-landscape:text-[11px] font-semibold truncate max-w-full shrink-0 ${
                 slot === 'A' ? 'text-emerald-400' : 'text-amber-400'
               }`}
             >
               {roleLabel}
             </span>
             {photo && (
-              <span className="text-xs font-mono text-zinc-400 truncate">
+              <span className="min-w-0 text-[11px] sm:text-xs font-mono text-zinc-400 truncate">
                 {photo.filename}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 mobile-landscape:gap-1 shrink-0">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleLockSlot(slot);
               }}
-              className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-1.5 sm:px-2 mobile-landscape:px-1.5 py-1 mobile-landscape:py-0.5 text-[11px] sm:text-xs mobile-landscape:text-[11px] rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
                 isLocked
                   ? slot === 'A'
                     ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
@@ -115,7 +115,10 @@ export const CompareStage: React.FC<CompareStageProps> = ({
               }`}
             >
               {isLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-              <span>{isLocked ? `Đã khóa ${slot}` : `Khóa ${slot}`}</span>
+              <span className="hidden sm:inline mobile-landscape:hidden">
+                {isLocked ? `Đã khóa ${slot}` : `Khóa ${slot}`}
+              </span>
+              <span className="sm:hidden mobile-landscape:inline">{slot}</span>
             </button>
 
             <button
@@ -125,10 +128,11 @@ export const CompareStage: React.FC<CompareStageProps> = ({
                 if (slot === 'A') fileInputARef.current?.click();
                 else fileInputBRef.current?.click();
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 px-1.5 sm:px-2 mobile-landscape:px-1.5 py-1 mobile-landscape:py-0.5 text-[11px] sm:text-xs mobile-landscape:text-[11px] rounded-md bg-white/5 border border-white/10 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap cursor-pointer"
             >
               <Upload className="w-3 h-3" />
-              <span>Chọn từ máy</span>
+              <span className="hidden sm:inline mobile-landscape:hidden">Chọn từ máy</span>
+              <span className="sm:hidden mobile-landscape:inline">Máy</span>
             </button>
 
             {photo && !photo.isOriginal && (
@@ -138,10 +142,11 @@ export const CompareStage: React.FC<CompareStageProps> = ({
                   e.stopPropagation();
                   onDownloadOriginal(photo);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded-md bg-rose-600/20 border border-rose-500/40 text-rose-200 hover:bg-rose-600/30 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 px-1.5 sm:px-2 mobile-landscape:px-1.5 py-1 mobile-landscape:py-0.5 text-[11px] sm:text-xs mobile-landscape:text-[11px] rounded-md bg-rose-600/20 border border-rose-500/40 text-rose-200 hover:bg-rose-600/30 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3 h-3" />
-                <span>Tải file gốc</span>
+                <span className="hidden sm:inline mobile-landscape:hidden">Tải file gốc</span>
+                <span className="sm:hidden mobile-landscape:inline">Gốc</span>
               </button>
             )}
           </div>
@@ -177,27 +182,35 @@ export const CompareStage: React.FC<CompareStageProps> = ({
             <div className="text-center px-6 py-8">
               <p className="text-sm text-zinc-400">Chưa có ảnh ở khung {slot}</p>
               <p className="text-xs text-zinc-500 mt-1">
-                Chọn ảnh từ dải filmstrip bên dưới hoặc tải ảnh tham chiếu từ thiết bị.
+                Chọn ảnh từ dải filmstrip hoặc tải ảnh tham chiếu từ thiết bị.
               </p>
             </div>
           )}
         </div>
 
         {/* Unboxed EXIF Footer */}
-        <div className="px-3 py-2 border-t border-white/10 bg-[#121216] flex items-center justify-between gap-3 text-xs font-mono text-zinc-400 tabular-nums">
+        <div className="px-2.5 sm:px-3 mobile-landscape:px-2 py-1.5 sm:py-2 mobile-landscape:py-1 border-t border-white/10 bg-[#121216] flex items-center justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs mobile-landscape:text-[10px] font-mono text-zinc-400 tabular-nums">
           {photo ? (
             <>
-              <div className="flex items-center gap-2 truncate">
-                <span>{photo.exif.iso}</span>
-                <span aria-hidden="true">·</span>
-                <span>{photo.exif.aperture}</span>
-                <span aria-hidden="true">·</span>
-                <span>{photo.exif.shutterSpeed}</span>
-                <span aria-hidden="true">·</span>
-                <span>{photo.exif.focalLength}</span>
+              <div className="flex-1 min-w-0 overflow-hidden flex items-center gap-1.5 sm:gap-2 mobile-landscape:gap-1 whitespace-nowrap">
+                <span className="shrink-0">{photo.exif.iso}</span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="shrink-0">{photo.exif.aperture}</span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="shrink-0">{photo.exif.shutterSpeed}</span>
+                <span aria-hidden="true" className="hidden sm:inline mobile-landscape:hidden">·</span>
+                <span className="hidden sm:inline mobile-landscape:hidden truncate">
+                  {photo.exif.focalLength}
+                </span>
               </div>
-              <span className="text-zinc-500 shrink-0">
-                {photo.isOriginal ? 'HD Gốc' : 'Preview Nhanh'} · {photo.sizeLabel}
+              <span className="text-zinc-500 shrink-0 whitespace-nowrap">
+                <span className="hidden sm:inline mobile-landscape:hidden">
+                  {photo.isOriginal ? 'HD Gốc' : 'Preview Nhanh'} ·{' '}
+                </span>
+                <span className="sm:hidden mobile-landscape:inline">
+                  {photo.isOriginal ? 'HD' : '⚡'} ·{' '}
+                </span>
+                {photo.sizeLabel}
               </span>
             </>
           ) : (
@@ -209,7 +222,7 @@ export const CompareStage: React.FC<CompareStageProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col p-2.5 sm:p-3">
+    <div className="flex-1 min-h-0 flex flex-col p-2 sm:p-3 mobile-landscape:p-1.5">
       <input
         ref={fileInputARef}
         type="file"
@@ -233,41 +246,38 @@ export const CompareStage: React.FC<CompareStageProps> = ({
         }}
       />
 
-      {/* Expanded Dual Panes with Centered Two-Way Swap & Reset */}
-      <div className="flex-1 min-h-0 flex flex-col mobile-landscape:flex-row wide:flex-row gap-2.5 items-stretch">
+      {/* Expanded Dual Panes with Floating Seam Swap & Conditional Reset Zoom */}
+      <div className="relative flex-1 min-h-0 flex flex-col mobile-landscape:flex-row wide:flex-row gap-1.5 sm:gap-2.5 mobile-landscape:gap-1.5 items-stretch">
         {renderPane('A', photoA)}
 
-        <div className="relative z-30 shrink-0 flex flex-row mobile-landscape:flex-col wide:flex-col items-center justify-center gap-2">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex flex-row mobile-landscape:flex-col wide:flex-col items-center justify-center gap-1.5">
           <button
             type="button"
             onClick={handleSwapClick}
             aria-label="Đảo ảnh A và B"
             title="Đảo A / B"
-            className="w-10 h-10 rounded-full bg-[#18181D] border border-white/15 text-zinc-200 hover:text-white hover:bg-[#222229] hover:border-white/30 flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+            className="pointer-events-auto w-8 h-8 mobile-landscape:w-7 mobile-landscape:h-7 wide:w-9 wide:h-9 rounded-full bg-[#18181D]/92 backdrop-blur-md border border-white/20 text-zinc-100 hover:text-white hover:bg-[#24242C] hover:border-white/35 flex items-center justify-center shadow-xl transition-colors cursor-pointer"
           >
             <motion.span
               animate={{ rotate: swapCount * 180 }}
               transition={{ type: 'spring', stiffness: 360, damping: 24 }}
               className="inline-flex items-center justify-center"
             >
-              <ArrowLeftRight className="w-4 h-4 rotate-90 mobile-landscape:rotate-0 wide:rotate-0 transition-transform" />
+              <ArrowLeftRight className="w-3.5 h-3.5 wide:w-4 wide:h-4 rotate-90 mobile-landscape:rotate-0 wide:rotate-0 transition-transform" />
             </motion.span>
           </button>
 
-          <button
-            type="button"
-            onClick={resetView}
-            disabled={!isZoomedOrPanned}
-            aria-label="Đặt lại"
-            title="Đặt lại"
-            className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${
-              isZoomedOrPanned
-                ? 'bg-white border-white text-zinc-950 hover:bg-zinc-200 shadow-lg cursor-pointer'
-                : 'bg-[#18181D] border-white/10 text-zinc-500 opacity-50 cursor-default'
-            }`}
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
+          {isZoomedOrPanned && (
+            <button
+              type="button"
+              onClick={resetView}
+              aria-label="Đặt lại thu phóng"
+              title="Đặt lại thu phóng"
+              className="pointer-events-auto w-8 h-8 mobile-landscape:w-7 mobile-landscape:h-7 wide:w-9 wide:h-9 rounded-full bg-white border border-white text-zinc-950 hover:bg-zinc-200 flex items-center justify-center shadow-xl transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 wide:w-4 wide:h-4" />
+            </button>
+          )}
         </div>
 
         {renderPane('B', photoB)}

@@ -129,14 +129,32 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   } else {
-    const vite = await createViteServer({
+    let viteInstance: Awaited<ReturnType<typeof createViteServer>> | null = null;
+    const vitePromise = createViteServer({
       server: {
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
       },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
+
+    vitePromise
+      .then((vite) => {
+        viteInstance = vite;
+      })
+      .catch((err) => {
+        console.error('Failed to initialize Vite dev server:', err);
+        process.exit(1);
+      });
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = viteInstance ?? (await vitePromise);
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {

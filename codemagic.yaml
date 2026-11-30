@@ -57,7 +57,7 @@ workflows:
               -configuration Release \
               -sdk iphoneos \
               -destination 'generic/platform=iOS' \
-              TARGETED_DEVICE_FAMILY="2" \
+              TARGETED_DEVICE_FAMILY="1,2" \
               INFOPLIST_KEY_CFBundleDisplayName="Canon Tether Studio" \
               CODE_SIGNING_ALLOWED=NO \
               CODE_SIGNING_REQUIRED=NO \
@@ -71,7 +71,7 @@ workflows:
               -configuration Release \
               -sdk iphoneos \
               -destination 'generic/platform=iOS' \
-              TARGETED_DEVICE_FAMILY="2" \
+              TARGETED_DEVICE_FAMILY="1,2" \
               INFOPLIST_KEY_CFBundleDisplayName="Canon Tether Studio" \
               CODE_SIGNING_ALLOWED=NO \
               CODE_SIGNING_REQUIRED=NO \

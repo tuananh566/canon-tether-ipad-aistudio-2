@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronUp, Loader2, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { ChevronDown, ChevronUp, Loader2, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { CameraConnectionPopup } from './components/CameraConnectionPopup';
 import { CompareStage } from './components/CompareStage';
 import { ConnectView } from './components/ConnectView';
@@ -238,19 +238,21 @@ export default function App() {
   const [lockedSlot, setLockedSlot] = useState<'A' | 'B' | null>('B');
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [isFilmstripOpen, setIsFilmstripOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return !window.matchMedia('(orientation: landscape) and (max-height: 499.98px)').matches;
+  const [isMobileLandscape, setIsMobileLandscape] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(orientation: landscape) and (max-height: 499.98px)').matches;
   });
-  const filmstripDragStartYRef = useRef<number | null>(null);
+  const [isFilmstripOpen, setIsFilmstripOpen] = useState<boolean>(true);
+  const filmstripDragStartRef = useRef<number | null>(null);
   const filmstripDraggedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(orientation: landscape) and (max-height: 499.98px)');
     const handleChange = () => {
-      setIsFilmstripOpen(!mq.matches);
+      setIsMobileLandscape(mq.matches);
     };
+    setIsMobileLandscape(mq.matches);
     mq.addEventListener('change', handleChange);
     return () => mq.removeEventListener('change', handleChange);
   }, []);
@@ -721,7 +723,7 @@ export default function App() {
           window.location.hostname !== 'localhost' &&
           window.location.hostname !== '127.0.0.1';
         const errMsg = isRemoteCloudHost
-          ? 'Link cloud HTTPS không thể truy cập IP mạng Wi-Fi nội bộ của máy ảnh. Hãy chạy server local (http://localhost:3000) trên máy tính cùng Wi-Fi, dùng app iPad (.ipa), hoặc nhập 0.0.0.0:8080 để dùng chế độ Test.'
+          ? 'Link cloud HTTPS không thể truy cập IP mạng Wi-Fi nội bộ của máy ảnh. Hãy chạy server local (http://localhost:3000) trên máy tính cùng Wi-Fi, dùng app iPhone / iPad (.ipa), hoặc nhập 0.0.0.0:8080 để dùng chế độ Test.'
           : baseErr
             ? `${baseErr}. Hãy đảm bảo máy ảnh Canon đã bật Camera Control API và dùng chung mạng Wi-Fi.`
             : 'Hãy đảm bảo máy ảnh Canon đã bật Camera Control API và dùng chung mạng Wi-Fi.';
@@ -1316,13 +1318,20 @@ export default function App() {
 
   useEffect(() => {
     if (photos.length > prevPhotoCountRef.current && filmstripRef.current) {
-      filmstripRef.current.scrollTo({
-        left: filmstripRef.current.scrollWidth,
-        behavior: 'smooth',
-      });
+      if (isMobileLandscape) {
+        filmstripRef.current.scrollTo({
+          top: filmstripRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+      } else {
+        filmstripRef.current.scrollTo({
+          left: filmstripRef.current.scrollWidth,
+          behavior: 'smooth',
+        });
+      }
     }
     prevPhotoCountRef.current = photos.length;
-  }, [photos.length]);
+  }, [photos.length, isMobileLandscape]);
 
   useEffect(() => {
     if (!showCameraPopup) return;
@@ -1367,9 +1376,16 @@ export default function App() {
                 setActiveTab('connect');
               }
             }}
-            className="text-sm sm:text-base font-display font-bold tracking-tight text-white hover:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 text-sm sm:text-base font-display font-bold tracking-tight text-white hover:text-zinc-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Canon Tether Studio
+            <span>Canon Tether Studio</span>
+            {isAppUnlocked && (
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-zinc-400 md:hidden mobile-landscape:inline-block transition-transform duration-200 ${
+                  showCameraPopup ? 'rotate-180 text-white' : ''
+                }`}
+              />
+            )}
           </button>
 
           {isAppUnlocked && (
@@ -1416,6 +1432,8 @@ export default function App() {
           <AnimatePresence>
             {isAppUnlocked && showCameraPopup && (
               <CameraConnectionPopup
+                activeTab={activeTab}
+                onSelectTab={setActiveTab}
                 mode={mode}
                 connStatus={connStatus}
                 connError={connError}
@@ -1490,8 +1508,8 @@ export default function App() {
       </header>
 
       {/* Main Workspace */}
-      <div className="flex-1 min-h-0 flex flex-col">
-        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col mobile-landscape:flex-row">
+        <div className="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false} custom={tabDirection}>
             {(!isAppUnlocked || activeTab === 'connect') && (
               <motion.div
@@ -1603,13 +1621,13 @@ export default function App() {
           </AnimatePresence>
         </div>
 
-        {/* Pull/Toggle Arrow Handle for Recent Photos Filmstrip (All Modes) */}
+        {/* Pull/Toggle Arrow Handle for Recent Photos Filmstrip (Bottom in Portrait/iPad, Right in iPhone Landscape) */}
         {isAppUnlocked && (activeTab === 'tether' || activeTab === 'compare') && (
-          <div className="relative z-20 shrink-0 h-6 mobile-landscape:h-0 border-t mobile-landscape:border-t-0 border-white/10 bg-[#0E0E11] mobile-landscape:bg-transparent flex items-center justify-center">
+          <div className="relative z-20 shrink-0 h-6 w-full mobile-landscape:w-6 mobile-landscape:h-full border-t mobile-landscape:border-t-0 mobile-landscape:border-l border-white/10 bg-[#0E0E11] flex items-center justify-center">
             <button
               type="button"
               onPointerDown={(e) => {
-                filmstripDragStartYRef.current = e.clientY;
+                filmstripDragStartRef.current = isMobileLandscape ? e.clientX : e.clientY;
                 filmstripDraggedRef.current = false;
                 try {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -1618,23 +1636,24 @@ export default function App() {
                 }
               }}
               onPointerMove={(e) => {
-                if (filmstripDragStartYRef.current === null) return;
-                const dy = e.clientY - filmstripDragStartYRef.current;
-                if (dy < -14 && !isFilmstripOpen) {
+                if (filmstripDragStartRef.current === null) return;
+                const pos = isMobileLandscape ? e.clientX : e.clientY;
+                const delta = pos - filmstripDragStartRef.current;
+                if (delta < -14 && !isFilmstripOpen) {
                   setIsFilmstripOpen(true);
                   filmstripDraggedRef.current = true;
-                  filmstripDragStartYRef.current = null;
-                } else if (dy > 14 && isFilmstripOpen) {
+                  filmstripDragStartRef.current = null;
+                } else if (delta > 14 && isFilmstripOpen) {
                   setIsFilmstripOpen(false);
                   filmstripDraggedRef.current = true;
-                  filmstripDragStartYRef.current = null;
+                  filmstripDragStartRef.current = null;
                 }
               }}
               onPointerUp={(e) => {
-                if (filmstripDragStartYRef.current !== null && !filmstripDraggedRef.current) {
+                if (filmstripDragStartRef.current !== null && !filmstripDraggedRef.current) {
                   setIsFilmstripOpen((v) => !v);
                 }
-                filmstripDragStartYRef.current = null;
+                filmstripDragStartRef.current = null;
                 try {
                   if (e.currentTarget.hasPointerCapture(e.pointerId)) {
                     e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1644,7 +1663,7 @@ export default function App() {
                 }
               }}
               onPointerCancel={() => {
-                filmstripDragStartYRef.current = null;
+                filmstripDragStartRef.current = null;
               }}
               onClick={(e) => {
                 if (e.detail === 0) {
@@ -1654,33 +1673,41 @@ export default function App() {
               aria-expanded={isFilmstripOpen}
               aria-label={isFilmstripOpen ? 'Thu gọn ảnh gần đây' : 'Mở ảnh gần đây'}
               title={isFilmstripOpen ? 'Thu gọn ảnh gần đây' : 'Mở ảnh gần đây'}
-              className="w-full h-full mobile-landscape:w-auto mobile-landscape:h-6 mobile-landscape:-translate-y-full mobile-landscape:px-4 mobile-landscape:rounded-t-lg mobile-landscape:bg-[#141418]/92 mobile-landscape:backdrop-blur-md mobile-landscape:border mobile-landscape:border-b-0 mobile-landscape:border-white/15 mobile-landscape:shadow-lg text-zinc-400 hover:text-white hover:bg-white/[0.03] mobile-landscape:hover:bg-[#141418] flex items-center justify-center transition-colors touch-none select-none cursor-pointer"
+              className="w-full h-full text-zinc-400 hover:text-white hover:bg-white/[0.03] flex items-center justify-center transition-colors touch-none select-none cursor-pointer"
             >
               <ChevronUp
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  isFilmstripOpen ? 'rotate-180' : ''
+                  isMobileLandscape
+                    ? isFilmstripOpen
+                      ? 'rotate-90'
+                      : '-rotate-90'
+                    : isFilmstripOpen
+                      ? 'rotate-180'
+                      : ''
                 }`}
               />
             </button>
           </div>
         )}
 
-        {/* Bottom Filmstrip (visible on Tether Studio & Compare tabs when expanded via bottom arrow) */}
+        {/* Recent Photos Filmstrip (Bottom bar on Portrait/iPad/Desktop; Right vertical rail on iPhone Landscape) */}
         <AnimatePresence initial={false}>
           {isAppUnlocked &&
             (activeTab === 'tether' || activeTab === 'compare') &&
             isFilmstripOpen && (
               <motion.div
-                key="bottom-filmstrip"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
+                key={isMobileLandscape ? 'right-filmstrip' : 'bottom-filmstrip'}
+                initial={isMobileLandscape ? { width: 0, opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={
+                  isMobileLandscape ? { width: 'auto', opacity: 1 } : { height: 'auto', opacity: 1 }
+                }
+                exit={isMobileLandscape ? { width: 0, opacity: 0 } : { height: 0, opacity: 0 }}
                 transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-                className="relative shrink-0 border-t border-white/10 bg-[#0E0E11] overflow-hidden"
+                className="relative shrink-0 border-t mobile-landscape:border-t-0 mobile-landscape:border-l border-white/10 bg-[#0E0E11] overflow-hidden"
               >
               <div
                 ref={filmstripRef}
-                className="h-20 mobile-landscape:h-16 sm:h-24 wide:h-26 px-3 wide:px-4 py-1.5 wide:py-2 flex items-center gap-2.5 wide:gap-3 overflow-x-auto"
+                className="h-20 sm:h-24 wide:h-26 px-3 wide:px-4 py-1.5 wide:py-2 flex items-center gap-2.5 wide:gap-3 overflow-x-auto overflow-y-hidden mobile-landscape:w-24 mobile-landscape:h-full mobile-landscape:px-2 mobile-landscape:py-2 mobile-landscape:flex-col mobile-landscape:overflow-y-auto mobile-landscape:overflow-x-hidden"
               >
                 {photos.map((photo, index) => {
                   const isSelected = activeTab === 'tether' && selectedPhoto?.id === photo.id;
@@ -1701,7 +1728,7 @@ export default function App() {
                       data-photo-id={photo.id}
                       type="button"
                       onClick={() => handleSelectFilmstrip(photo)}
-                      className={`relative w-24 h-16 mobile-landscape:w-20 mobile-landscape:h-13 sm:w-28 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 bg-black transition-colors cursor-pointer ${borderClass}`}
+                      className={`relative w-24 h-16 mobile-landscape:w-20 mobile-landscape:h-14 sm:w-28 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 bg-black transition-colors cursor-pointer ${borderClass}`}
                     >
                       <img
                         src={photo.url}
@@ -1734,11 +1761,11 @@ export default function App() {
         </AnimatePresence>
       </div>
 
-      {/* Bottom Tab Bar (Mobile & iPad Portrait): 3 title buttons anchored at the bottom of the screen */}
+      {/* Bottom Tab Bar (iPad Portrait only; Mobile uses Canon Tether Studio menu, iPad Landscape/Desktop uses top bar) */}
       {isAppUnlocked && (
         <nav
           aria-label="Điều hướng chính"
-          className="wide:hidden shrink-0 h-12 mobile-landscape:h-10 sm:h-13 border-t border-white/10 bg-[#0E0E11] grid grid-cols-3 items-stretch z-20"
+          className="hidden md:grid mobile-landscape:hidden wide:hidden shrink-0 h-13 border-t border-white/10 bg-[#0E0E11] grid-cols-3 items-stretch z-20"
         >
           {(
             [
@@ -1753,7 +1780,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative h-full inline-flex items-center justify-center px-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative h-full inline-flex items-center justify-center px-2 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   isActive ? 'text-white' : 'text-zinc-400 active:text-zinc-200'
                 }`}
               >
@@ -1775,10 +1802,14 @@ export default function App() {
       {toastMsg && (
         <div
           className={`fixed ${
-            isFilmstripOpen
-              ? 'bottom-36 wide:bottom-32'
-              : 'bottom-20 wide:bottom-12'
-          } mobile-landscape:bottom-14 right-4 wide:right-6 z-50 px-4 py-2.5 rounded-lg bg-[#18181D] border border-white/15 text-xs font-medium text-zinc-100 shadow-2xl`}
+            !isAppUnlocked || activeTab === 'connect'
+              ? 'bottom-3 right-3 sm:bottom-5 sm:right-6'
+              : activeTab === 'tether' || activeTab === 'compare'
+                ? isFilmstripOpen
+                  ? 'bottom-28 md:bottom-36 mobile-landscape:bottom-3 mobile-landscape:right-32 wide:bottom-32 left-4 right-4 sm:left-auto sm:right-6'
+                  : 'bottom-8 md:bottom-20 mobile-landscape:bottom-3 mobile-landscape:right-10 wide:bottom-12 left-4 right-4 sm:left-auto sm:right-6'
+                : 'bottom-4 md:bottom-16 mobile-landscape:bottom-3 wide:bottom-6 left-4 right-4 sm:left-auto sm:right-6'
+          } max-w-[calc(100vw-1.5rem)] sm:max-w-sm z-50 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#18181D]/95 backdrop-blur-md border border-white/15 text-xs font-medium text-zinc-100 shadow-2xl`}
         >
           {toastMsg}
         </div>

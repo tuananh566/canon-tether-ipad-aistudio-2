@@ -1,9 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Loader2, RefreshCw, Wifi, WifiOff } from 'lucide-react';
-import type { CcapiDeviceInfo, ConnectionMode, ConnectionStatus } from '../types/tether';
+import type { ActiveTab, CcapiDeviceInfo, ConnectionMode, ConnectionStatus } from '../types/tether';
 
 interface CameraConnectionPopupProps {
+  activeTab: ActiveTab;
+  onSelectTab: (tab: ActiveTab) => void;
   mode: ConnectionMode;
   connStatus: ConnectionStatus;
   connError: string | null;
@@ -17,7 +19,15 @@ interface CameraConnectionPopupProps {
   onDisconnectCcapi: () => void;
 }
 
+const MOBILE_NAV_ITEMS: ReadonlyArray<{ id: 'tether' | 'compare' | 'gallery'; label: string }> = [
+  { id: 'tether', label: 'Tether Studio' },
+  { id: 'compare', label: 'So sánh' },
+  { id: 'gallery', label: 'Thư viện' },
+];
+
 export const CameraConnectionPopup: React.FC<CameraConnectionPopupProps> = ({
+  activeTab,
+  onSelectTab,
   mode,
   connStatus,
   connError,
@@ -58,7 +68,7 @@ export const CameraConnectionPopup: React.FC<CameraConnectionPopupProps> = ({
       }}
       role="dialog"
       aria-label="Thông tin kết nối máy ảnh"
-      className={`origin-top-left will-change-[transform,opacity] backdrop-blur-xl absolute left-0 top-full mt-2 z-50 w-[min(320px,calc(100vw-2rem))] rounded-xl border p-3.5 space-y-3 shadow-2xl overflow-hidden transition-colors duration-200 ${
+      className={`origin-top-left will-change-[transform,opacity] backdrop-blur-xl absolute left-0 top-full mt-2 z-50 w-[min(320px,calc(100vw-2rem))] rounded-xl border p-3.5 mobile-landscape:p-3 space-y-3 mobile-landscape:space-y-2.5 mobile-landscape:max-h-[calc(100dvh-3.5rem)] mobile-landscape:overflow-y-auto shadow-2xl overflow-hidden transition-colors duration-200 ${
         isConnected
           ? 'bg-[#151519]/95 border-white/15'
           : isReconnecting
@@ -66,6 +76,33 @@ export const CameraConnectionPopup: React.FC<CameraConnectionPopupProps> = ({
             : 'bg-[#1A1215]/95 border-rose-500/40'
       }`}
     >
+      {/* Compact Navigation Section (Mobile Portrait & Mobile Landscape) */}
+      <div
+        role="navigation"
+        aria-label="Chuyển màn hình"
+        className="grid md:hidden mobile-landscape:grid grid-cols-3 gap-1.5 pb-2.5 border-b border-white/10"
+      >
+        {MOBILE_NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onSelectTab(item.id);
+              }}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold text-center whitespace-nowrap transition-colors cursor-pointer ${
+                isActive
+                  ? 'bg-rose-600 text-white shadow-sm'
+                  : 'bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-white min-w-0">
           {isConnected ? (

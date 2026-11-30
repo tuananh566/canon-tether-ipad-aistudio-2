@@ -1,7 +1,7 @@
 {
   "name": "Canon Tether Studio",
   "short_name": "Canon Tether Studio",
-  "description": "Ứng dụng chụp ảnh tethered không dây qua Canon CCAPI cho iPad và trình duyệt.",
+  "description": "Ứng dụng chụp ảnh tethered không dây qua Canon CCAPI cho iPhone, iPad và trình duyệt.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0A0A0B",

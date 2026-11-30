@@ -72,7 +72,7 @@ export const TetherWorkspace: React.FC<TetherWorkspaceProps> = ({
           onWheel={onWheel}
           onDoubleClick={onDoubleClick}
           onContextMenu={(e) => e.preventDefault()}
-          className={`relative flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2 sm:p-4 select-none touch-none ${
+          className={`relative flex-1 min-h-0 flex items-center justify-center overflow-hidden p-2 sm:p-4 mobile-landscape:p-1.5 select-none touch-none ${
             zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
           }`}
         >
@@ -109,7 +109,7 @@ export const TetherWorkspace: React.FC<TetherWorkspaceProps> = ({
               onClick={resetView}
               aria-label="Tải lại khung hình"
               title="Tải lại khung hình"
-              className="absolute top-4 left-4 z-10 w-10 h-10 inline-flex items-center justify-center rounded-lg bg-[#101013]/90 backdrop-blur-md border border-white/15 text-zinc-100 hover:bg-[#1A1A1F] shadow-xl transition-colors cursor-pointer"
+              className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 mobile-landscape:top-2 mobile-landscape:left-2 z-10 w-9 h-9 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-lg bg-[#101013]/90 backdrop-blur-md border border-white/15 text-zinc-100 hover:bg-[#1A1A1F] shadow-xl transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
             </button>
@@ -120,10 +120,10 @@ export const TetherWorkspace: React.FC<TetherWorkspaceProps> = ({
             <div
               onPointerDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
-              className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 z-20"
+              className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 mobile-landscape:bottom-2 mobile-landscape:left-2 z-20"
             >
               {testPopupOpen ? (
-                <div className="w-44 sm:w-52 rounded-xl bg-[#101013]/92 backdrop-blur-md border border-white/15 p-2.5 shadow-2xl space-y-2">
+                <div className="w-40 sm:w-52 mobile-landscape:w-40 rounded-xl bg-[#101013]/92 backdrop-blur-md border border-white/15 p-2 sm:p-2.5 shadow-2xl space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-300">
                       <span
@@ -190,7 +190,7 @@ export const TetherWorkspace: React.FC<TetherWorkspaceProps> = ({
             <div
               onPointerDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}
-              className="wide:hidden absolute bottom-2.5 right-2.5 z-10 flex items-center gap-2"
+              className="wide:hidden absolute bottom-2.5 right-2.5 mobile-landscape:bottom-2 mobile-landscape:right-2 z-10 flex items-center gap-2"
             >
               <button
                 type="button"

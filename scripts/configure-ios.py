@@ -19,12 +19,17 @@ def update_info_plist() -> None:
     data["CFBundleDisplayName"] = APP_NAME
     data["CFBundleName"] = APP_NAME
 
-    # Configure strictly for iPadOS (UIDeviceFamily = 2) with 4-way orientation & multitasking
-    data["UIDeviceFamily"] = [2]
+    # Configure Universal iOS + iPadOS (UIDeviceFamily = 1: iPhone, 2: iPad) with multitasking
+    data["UIDeviceFamily"] = [1, 2]
     data["UIRequiresFullScreen"] = False
     data["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
     data["UIViewControllerBasedStatusBarAppearance"] = False
     data["ITSAppUsesNonExemptEncryption"] = False
+    data["UISupportedInterfaceOrientations"] = [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+    ]
     data["UISupportedInterfaceOrientations~ipad"] = [
         "UIInterfaceOrientationPortrait",
         "UIInterfaceOrientationPortraitUpsideDown",
@@ -38,20 +43,20 @@ def update_info_plist() -> None:
         "NSAllowsLocalNetworking": True,
     }
 
-    # Required iPadOS / iOS permission prompts
+    # Required iOS / iPadOS permission prompts
     data["NSLocalNetworkUsageDescription"] = (
         f"{APP_NAME} cần quyền truy cập mạng Wi-Fi cục bộ để kết nối và nhận ảnh từ máy ảnh Canon qua CCAPI."
     )
     data["NSPhotoLibraryAddUsageDescription"] = (
-        f"{APP_NAME} cần quyền lưu ảnh chụp từ máy ảnh Canon vào thư viện Ảnh trên iPad."
+        f"{APP_NAME} cần quyền lưu ảnh chụp từ máy ảnh Canon vào thư viện Ảnh trên iPhone và iPad."
     )
     data["NSPhotoLibraryUsageDescription"] = (
-        f"{APP_NAME} cần quyền chọn ảnh tham chiếu từ thư viện Ảnh trên iPad."
+        f"{APP_NAME} cần quyền chọn ảnh tham chiếu từ thư viện Ảnh trên iPhone và iPad."
     )
 
     with open(PLIST_PATH, "wb") as f:
         plistlib.dump(data, f)
-    print(f"Updated {PLIST_PATH} with CFBundleDisplayName='{APP_NAME}'")
+    print(f"Updated {PLIST_PATH} for Universal iPhone + iPad with CFBundleDisplayName='{APP_NAME}'")
 
 
 def generate_app_icons() -> None:
