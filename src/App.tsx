@@ -253,8 +253,12 @@ export default function App() {
       setIsMobileLandscape(mq.matches);
     };
     setIsMobileLandscape(mq.matches);
-    mq.addEventListener('change', handleChange);
-    return () => mq.removeEventListener('change', handleChange);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
   }, []);
   const [showCameraPopup, setShowCameraPopup] = useState(false);
 
@@ -1360,7 +1364,7 @@ export default function App() {
   }, [showCameraPopup]);
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col bg-[#0A0A0B] text-zinc-100 overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div className="h-dvh-safe w-full flex flex-col bg-[#0A0A0B] text-zinc-100 overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       {/* Top Bar Contract: 3 clean zones separated by symmetric grid so Zone 2 never shifts */}
       <header className="relative z-30 h-12 mobile-landscape:h-10 wide:h-14 shrink-0 px-4 sm:px-6 border-b border-white/10 bg-[#0E0E11] flex items-center justify-between wide:grid wide:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 wide:gap-8">
         {/* Zone 1: Brand Wordmark Button + Static Camera Name + Camera Info Popup */}

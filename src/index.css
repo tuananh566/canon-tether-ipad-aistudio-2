@@ -64,6 +64,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.h-dvh-safe {
+  height: 100%;
+  height: 100dvh;
+}
+
 /* Subtle darkroom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

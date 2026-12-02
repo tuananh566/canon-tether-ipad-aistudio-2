@@ -4,8 +4,24 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const ios14Targets = {
+    safari: 14 << 16,
+    ios_saf: 14 << 16,
+  };
+
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss({ optimize: false })],
+    css: {
+      transformer: 'lightningcss' as const,
+      lightningcss: {
+        targets: ios14Targets,
+        errorRecovery: true,
+      },
+    },
+    build: {
+      target: 'safari14',
+      cssTarget: ['safari14', 'ios14'],
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
