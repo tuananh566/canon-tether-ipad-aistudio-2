@@ -23,6 +23,8 @@ jobs:
   build-ipa:
     name: Build Unsigned iPadOS / iOS IPA
     runs-on: ${{ inputs.runner || 'macos-26' }}
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -101,3 +103,25 @@ jobs:
           name: CanonTetherStudio-iPad-IPA
           path: CanonTetherStudio.ipa
           retention-days: 30
+
+      - name: Publish latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          BUILD_DATE="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          TITLE="Canon Tether Studio (Latest · $SHORT_SHA)"
+          NOTES="Bản build tự động mới nhất từ nhánh \`${GITHUB_REF_NAME}\` (\`${SHORT_SHA}\`) lúc ${BUILD_DATE}. Hỗ trợ Universal iPhone & iPad (iOS 14+)."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            git tag -f "$TAG" HEAD
+            git push -f origin "refs/tags/$TAG"
+            gh release upload "$TAG" CanonTetherStudio.ipa --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" CanonTetherStudio.ipa \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes "$NOTES"
+          fi
